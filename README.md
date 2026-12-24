@@ -1,6 +1,6 @@
 # MuCraft for .NET
 
-Reads, draws, converts, changes and signs documents: PDF, Word, Excel, PowerPoint, OpenDocument, iWork, HTML, Markdown, EPUB, PostScript, CorelDRAW, Visio, images and many others. One package without dependencies, under the MIT licence; for .NET 8, 9, 10 and 11, also with Native AOT.
+Reads, draws, converts, changes and signs documents: PDF, Word, Excel, PowerPoint, OpenDocument, iWork, HTML, Markdown, EPUB, PostScript, CorelDRAW, Visio, images and many others. One package without dependencies, under the MIT licence: the library of [MuCraft](https://github.com/portable-document-format/MuCraft) for .NET 8, 9, 10 and 11, also with Native AOT.
 
 ```csharp
 using MuCraft;
@@ -58,23 +58,25 @@ Text of documents that bring no fonts is drawn with those of the system. Where t
 
 ## Building
 
+The package has the library of [MuCraft](https://github.com/portable-document-format/MuCraft), which is written in Rust:
+
 ```sh
-cargo build --release -p mucraft-capi
-mkdir -p bindings/csharp/runtimes/linux-x64/native
-cp target/release/libmucraft.so bindings/csharp/runtimes/linux-x64/native/
-dotnet pack bindings/csharp/MuCraft -c Release -o FOLDER
+git clone https://github.com/portable-document-format/MuCraft ../MuCraft
+(cd ../MuCraft && cargo build --release -p mucraft-capi)
+./test.sh                          # opens, draws, merges, signs and converts
 ```
 
-Programs that keep the library elsewhere say where in `MUCRAFT_LIB`.
+`MUCRAFT_LIB` names a library that is elsewhere; programs that use the package can say so, too. `./pack.sh ARCHIVE...` makes `dist/MuCraft.VERSION.nupkg` from the archives of a release of MuCraft, one for each platform.
 
-A library for Linux works with the glibc of the system that it was built in, and newer ones. One built on a new desktop does not load in the older system of a container (`version 'GLIBC_2.39' not found`); build it in an old one:
+A library for Linux works with the glibc of the system that it was built in, and newer ones. One built on a new desktop does not load in the older system of a container (`version 'GLIBC_2.39' not found`); in the archives of MuCraft it is built in an old one. To make such an archive for Linux on x64 and the package with it:
 
 ```sh
+cd ../MuCraft
 docker run --rm -v "$PWD:/src" -w /src quay.io/pypa/manylinux_2_28_x86_64 sh -ec '
     curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal && . ~/.cargo/env
-    export PATH=/opt/python/cp312-cp312/bin:$PATH
     tools/release.sh linux-x64'
-tools/release.sh nuget             # dist/MuCraft.VERSION.nupkg, for glibc 2.28 and later
+cd ../mucraft-csharp
+./pack.sh ../MuCraft/dist/mucraft-*-linux-x64.tar.gz     # for glibc 2.28 and later
 ```
 
-`tools/release.sh linux-musl-x64` in `rust:1-alpine` adds the library for Alpine.
+`tools/release.sh linux-musl-x64` in `rust:1-alpine` makes the archive for Alpine.
