@@ -1,10 +1,9 @@
 name: Release
 
-# Makes the NuGet package with the libraries of a release of MuCraft, and
-# tries it on each platform. What passed is published on
-# NuGet when that is asked for: it knows this workflow as a trusted publisher,
-# so there is no key. Started by hand only, for minutes are limited, and those
-# on Windows and macOS count several times.
+# Makes the NuGet package with the libraries of a release of MuCraft and tries
+# it on each platform. When that is asked for, it is published on NuGet then,
+# with the secret NUGET_API_KEY. Started by hand only, for minutes are limited,
+# and those on Windows and macOS count several times.
 on:
   workflow_dispatch:
     inputs:
@@ -84,9 +83,6 @@ jobs:
     needs: test
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    environment: nuget
-    permissions:
-      id-token: write
     steps:
       - uses: actions/setup-dotnet@v4
         with:
@@ -95,11 +91,6 @@ jobs:
         with:
           name: package
           path: dist
-      # A key for this run only; NUGET_USER is the name of the account.
-      - uses: NuGet/login@v1
-        id: login
-        with:
-          user: ${{ vars.NUGET_USER }}
       - env:
-          KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+          KEY: ${{ secrets.NUGET_API_KEY }}
         run: dotnet nuget push dist/*.nupkg --api-key "$KEY" --source https://api.nuget.org/v3/index.json
