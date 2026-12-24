@@ -24,7 +24,10 @@ if [ -n "$packages" ]; then
     unset MUCRAFT_LIB
     # A cache of its own: the version stays the same while the package changes.
     version=$(sed -n 's/.*<Version>\(.*\)<.*/\1/p' MuCraft/MuCraft.csproj)
-    set -- "$@" "-p:MuCraftPackage=$version" "-p:RestoreAdditionalProjectSources=$packages" "-p:RestorePackagesPath=$T/nuget" "-p:RestoreFallbackFolders=${NUGET_PACKAGES:-$HOME/.nuget/packages}"
+    set -- "$@" "-p:MuCraftPackage=$version" "-p:RestoreAdditionalProjectSources=$packages" "-p:RestorePackagesPath=$T/nuget"
+    # What was downloaded before is taken from there; a new computer has none.
+    known=${NUGET_PACKAGES:-$HOME/.nuget/packages}
+    [ ! -d "$known" ] || set -- "$@" "-p:RestoreFallbackFolders=$known"
 else
     export MUCRAFT_LIB="${MUCRAFT_LIB:-$PWD/../MuCraft/target/release/$name}"
     [ -f "$MUCRAFT_LIB" ] || { echo "no $MUCRAFT_LIB: cargo build --release -p mucraft-capi, in MuCraft"; exit 1; }
