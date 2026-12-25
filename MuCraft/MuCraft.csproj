@@ -15,7 +15,7 @@
 
   <PropertyGroup>
     <PackageId>MuCraft</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>Nodirbek Abdulaxadov</Authors>
     <Copyright>© 2026 Nodirbek Abdulaxadov</Copyright>
     <Description>Reads, draws, converts, changes and signs PDF, Office and many other documents. One library without dependencies.</Description>

@@ -47,11 +47,12 @@ jobs:
         run: |
           gh release download "$VERSION" -R portable-document-format/MuCraft -D libraries -p 'mucraft-*.tar.gz' -p 'mucraft-*.zip'
           ./pack.sh libraries/*
-      # A release without a library for macOS is not tried there.
+      # A release without a library for macOS is not tried there; one with
+      # it on an Intel Mac, for GitHub had no arm64 ones to give.
       - id: os
         run: |
           os='["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-11-arm"]'
-          ! ls libraries/*-osx.tar.gz || os=$(jq -c '. + ["macos-15", "macos-15-intel"]' <<<"$os")
+          ! ls libraries/*-osx.tar.gz || os=$(jq -c '. + ["macos-15-intel"]' <<<"$os")
           echo "os=$os" >>"$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
