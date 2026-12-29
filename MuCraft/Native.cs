@@ -9,7 +9,9 @@ namespace MuCraft;
 /// <summary>The functions of mucraft.h.</summary>
 internal static unsafe partial class Native
 {
-    private const string Library = "mucraft";
+    // Not as this assembly: in one folder, Windows takes MuCraft.dll and
+    // mucraft.dll for the same file.
+    private const string Library = "mucraft_native";
     private const uint Abi = 0x0001_0001;
 
     static Native()

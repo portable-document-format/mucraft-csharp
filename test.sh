@@ -37,6 +37,13 @@ openssl pkcs12 -export -inkey "$T/key" -in "$T/crt" -out "$T/me.p12" -passout pa
 # Without the servers that dotnet leaves behind.
 export MSBUILDDISABLENODEREUSE=1 UseSharedCompilation=false DOTNET_CLI_TELEMETRY_OPTOUT=1
 dotnet build -v q -nologo "$@"
+# As programs are given to others: with .NET and all libraries in one folder.
+case "$packages$(uname -s)" in
+    ?*MINGW* | ?*MSYS*)
+        dotnet publish -v q -nologo "$@" -f net10.0 --use-current-runtime --self-contained -o "$T/app"
+        "$T/app/Smoke.exe" "$T/me.p12" secret
+        ;;
+esac
 # Each on its own version of .NET, or on the next one that is there.
 for f in Smoke/bin/Release/${FRAMEWORK:-net*}/Smoke.dll; do
     dotnet "$f" "$T/me.p12" secret

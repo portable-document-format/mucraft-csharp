@@ -3,7 +3,7 @@
 # ./pack.sh ARCHIVE...
 #
 # Without archives, it has the libraries that are in runtimes/ already, as
-# runtimes/linux-x64/native/libmucraft.so.
+# runtimes/linux-x64/native/libmucraft_native.so.
 set -e
 T=$(mktemp -d)
 trap 'rm -r "$T"' EXIT
@@ -17,8 +17,9 @@ for a; do
             *) continue ;;
         esac
         mkdir -p "$here/runtimes/$r/native"
+        # In one folder with MuCraft.dll, mucraft.dll would be the same file.
         for f in libmucraft.so libmucraft.dylib mucraft.dll; do
-            find "$T/$r" -name $f -exec cp {} "$here/runtimes/$r/native/" \;
+            find "$T/$r" -name $f -exec cp {} "$here/runtimes/$r/native/${f%.*}_native.${f##*.}" \;
         done
     done
 done
